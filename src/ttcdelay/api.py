@@ -96,14 +96,19 @@ def _parse_day(value: str) -> date:
     return day
 
 
-def _client_key(request: Request) -> str:
-    """The first ``X-Forwarded-For`` address (set by the host's proxy), else the socket peer.
+def _client_key(request: Request, proxy_hops: int = 0) -> str:
+    """The caller's address from ``X-Forwarded-For``, else the socket peer.
 
-    Truncated, so a huge header cannot fill the limiter's memory.
+    With ``proxy_hops`` = N > 0 (the entries the host's proxies add, caller included), the key is
+    the N-th entry from the right: entries to its left came from the caller and can be faked.
+    With 0, or a header shorter than N, it is the first entry. Truncated, so a huge header
+    cannot fill the limiter's memory.
     """
-    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
-    if forwarded:
-        return forwarded[:CLIENT_KEY_CHARS]
+    entries = [e.strip() for e in request.headers.get("x-forwarded-for", "").split(",")]
+    entries = [e for e in entries if e]
+    if entries:
+        pick = entries[-proxy_hops] if 0 < proxy_hops <= len(entries) else entries[0]
+        return pick[:CLIENT_KEY_CHARS]
     return request.client.host if request.client else "unknown"
 
 
@@ -117,6 +122,10 @@ def _trusted_rate_limit_from_env() -> int:
 
 def _global_rate_limit_from_env() -> int:
     return int(os.environ.get("TTC_GLOBAL_RATE_LIMIT_PER_MIN", DEFAULT_GLOBAL_RATE_LIMIT_PER_MIN))
+
+
+def _proxy_hops_from_env() -> int:
+    return int(os.environ.get("TTC_PROXY_HOPS", 0))
 
 
 def _forwarded_entries(request: Request) -> int:
@@ -164,6 +173,7 @@ def create_app(
     trusted_client_token: str | None = None,
     trusted_rate_limit_per_min: int | None = None,
     global_rate_limit_per_min: int | None = None,
+    proxy_hops: int | None = None,
 ) -> FastAPI:
     """An app serving the snapshot in ``serving_dir`` (loaded once, here).
 
@@ -174,7 +184,9 @@ def create_app(
     ``$TTC_TRUSTED_CLIENT_TOKEN``; empty: nobody is trusted) and ``trusted_rate_limit_per_min``
     (``None``: ``$TTC_TRUSTED_RATE_LIMIT_PER_MIN``, default 120; 0 disables) set the page's
     shared bucket. ``global_rate_limit_per_min`` (``None``: ``$TTC_GLOBAL_RATE_LIMIT_PER_MIN``,
-    default 600; 0 disables) caps all other requests together. The first rate-limited request
+    default 600; 0 disables) caps all other requests together. ``proxy_hops`` (``None``:
+    ``$TTC_PROXY_HOPS``, default 0) says which ``X-Forwarded-For`` entry is the caller (see
+    ``_client_key``). The first rate-limited request
     logs how many ``X-Forwarded-For`` entries it carried, never the addresses.
     """
     today = today or _toronto_today
@@ -186,6 +198,8 @@ def create_app(
         trusted_rate_limit_per_min = _trusted_rate_limit_from_env()
     if global_rate_limit_per_min is None:
         global_rate_limit_per_min = _global_rate_limit_from_env()
+    if proxy_hops is None:
+        proxy_hops = _proxy_hops_from_env()
     clock = {"now": now} if now else {}
     limiter = SlidingWindowLimiter(rate_limit_per_min, **clock)
     trusted_limiter = SlidingWindowLimiter(trusted_rate_limit_per_min, **clock)
@@ -207,7 +221,7 @@ def create_app(
         if _is_trusted(request, trusted_client_token):
             wait = trusted_limiter.check(TRUSTED_KEY)
         else:
-            wait = limiter.check(_client_key(request))
+            wait = limiter.check(_client_key(request, proxy_hops))
             if wait is None:  # a request refused above uses none of the overall budget
                 wait = global_limiter.check(GLOBAL_KEY)
                 detail = BUSY_DETAIL

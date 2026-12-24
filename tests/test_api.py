@@ -394,6 +394,54 @@ def test_rate_limit_key_is_truncated(sample):
     assert (first.status_code, again.status_code) == (200, 429)
 
 
+def _behind_proxies(sample, hops: int) -> TestClient:
+    return TestClient(
+        create_app(sample.serving_dir, rate_limit_per_min=1, now=Clock(), proxy_hops=hops)
+    )
+
+
+def test_proxy_hops_key_on_the_address_the_proxies_added(sample):
+    # Render's proxies append the caller's address and two of their own (xff_entries=3 when
+    # the caller sends no header), so a faked first entry must not buy a fresh bucket.
+    client = _behind_proxies(sample, 3)
+    params = {"line": "1", "datetime": _iso(_day(sample))}
+    first = client.get(
+        "/predict", params=params, headers={"X-Forwarded-For": "1.1.1.1, 9.9.9.9, p1, p2"}
+    )
+    faked = client.get(
+        "/predict", params=params, headers={"X-Forwarded-For": "2.2.2.2, 9.9.9.9, p1, p2"}
+    )
+    assert (first.status_code, faked.status_code) == (200, 429)
+    other = client.get("/predict", params=params, headers={"X-Forwarded-For": "8.8.8.8, p1, p2"})
+    assert other.status_code == 200
+
+
+def test_proxy_hops_falls_back_to_first_entry_when_header_is_short(sample):
+    client = _behind_proxies(sample, 3)
+    params = {"line": "1", "datetime": _iso(_day(sample))}
+    assert (
+        client.get("/predict", params=params, headers={"X-Forwarded-For": "5.5.5.5"}).status_code
+        == 200
+    )
+    assert (
+        client.get("/predict", params=params, headers={"X-Forwarded-For": "6.6.6.6"}).status_code
+        == 200
+    )
+
+
+def test_proxy_hops_from_env(sample, monkeypatch):
+    monkeypatch.setenv("TTC_PROXY_HOPS", "3")
+    client = TestClient(create_app(sample.serving_dir, rate_limit_per_min=1, now=Clock()))
+    params = {"line": "1", "datetime": _iso(_day(sample))}
+    a = client.get(
+        "/predict", params=params, headers={"X-Forwarded-For": "1.1.1.1, 9.9.9.9, p1, p2"}
+    )
+    b = client.get(
+        "/predict", params=params, headers={"X-Forwarded-For": "2.2.2.2, 9.9.9.9, p1, p2"}
+    )
+    assert (a.status_code, b.status_code) == (200, 429)
+
+
 def test_rate_limit_counts_rejected_input(sample):
     client = _limited(sample, 1, Clock())
     assert client.get("/predict", params={"line": "3"}).status_code == 422

@@ -5,8 +5,11 @@
 Estimates the chance of a 10+ minute delay on a Toronto subway line (1, 2 or 4) in a given hour,
 from TTC delay records, weather and the calendar, and serves it through an API and a web page.
 
-- **Live page:** <!-- LIVE_PAGE_URL --> (link added after deploy)
-- **API:** <!-- LIVE_API_URL --> (link added after deploy; `/health`, `/predict`, `/predict/day`)
+- **Live page:** https://ttc-delay-predictor.streamlit.app/
+- **API:** https://ttc-delay-api-w656.onrender.com (`/health`, `/predict`, `/predict/day`; interactive docs at [`/docs`](https://ttc-delay-api-w656.onrender.com/docs))
+- Free hosting: after a quiet spell both the page and the API sleep. The first visit may show a "wake up" button and then take up to ~2 minutes.
+
+<img src="reports/figures/demo_page.png" alt="The web page: pick a line, date and hour to see the chance of a 10+ minute delay and the risk through the day" width="420">
 
 **Results:** on 2025–26 data held out from all fitting, the served model (logistic regression)
 scores PR-AUC 0.116 against 0.112 for a historical-rate baseline (each line × hour × weekday's past
@@ -73,7 +76,7 @@ These are associations in a linear model, not causes. The 7-, 30- and 90-day his
 - **History is 75 days old.** The TTC publishes late, so the model never sees the last 75 days of delays.
 - **The demo serves until 2027-02-13.** Delay records run to 2026-11-30; the API answers service dates from 2026-04-08 to 2027-02-13 and refuses later ones until the snapshot is refreshed.
 - **Data refreshes are manual:** ingest, retrain and re-export when the TTC publishes new months ([TECHNICAL.md](TECHNICAL.md#refreshing-the-snapshot)).
-- **Free hosting:** both services sleep when idle, and the API is rate-limited (30 requests a minute per address, 60 a minute for all direct callers together (configurable)).
+- **Free hosting:** both services sleep when idle, and the API is rate-limited (30 requests a minute per address, and 60 a minute for all direct callers together, both configurable).
 
 ## Try it
 

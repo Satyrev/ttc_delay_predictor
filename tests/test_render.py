@@ -19,4 +19,5 @@ def test_render_blueprint():
     assert service["envVars"] == [
         {"key": "TTC_TRUSTED_CLIENT_TOKEN", "generateValue": True},
         {"key": "TTC_GLOBAL_RATE_LIMIT_PER_MIN", "value": "60"},
+        {"key": "TTC_PROXY_HOPS", "value": "3"},
     ]

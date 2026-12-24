@@ -2,11 +2,12 @@
 # requests from forks may not change it.
 name: Model file guard
 
-# pull_request_target runs the base branch's copy of this file, which a fork cannot edit.
-# NEVER add actions/checkout or run anything from the pull request here: this trigger runs with
-# the base repository's trust, so PR code would get it too. Only the list of file names is read.
+# A tripwire, not a lock: on pull_request a fork can edit this file in its own pull request.
+# (pull_request_target, which runs the base branch's copy, is blocked by default in public repos
+# since December 2026.) The protection is reading the diff before merging; GitHub also holds
+# first-time contributors' workflows until approved. Only the list of file names is read here.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 permissions:

@@ -18,3 +18,7 @@ services:
       # Low enough for the free instance's 0.1 CPU; the code default (unset) is 600.
       - key: TTC_GLOBAL_RATE_LIMIT_PER_MIN
         value: "60"
+      # Render's proxies append the caller's address plus two of their own (xff_entries=3 for a
+      # caller who sends no X-Forwarded-For), so the caller is the 3rd entry from the right.
+      - key: TTC_PROXY_HOPS
+        value: "3"
