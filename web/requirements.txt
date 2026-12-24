@@ -1,0 +1,6 @@
+# Dependencies of the page, installed by Streamlit Community Cloud.
+streamlit==1.69.0
+requests==2.34.2
+altair==6.4.0
+# tzdata: America/Toronto rules for zoneinfo where the system has none (same pin as docker/).
+tzdata==2026.6

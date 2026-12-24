@@ -1,0 +1,21 @@
+# Pins for the serving image (pip install ".[serve]" -c docker/constraints.txt).
+# scikit-learn, pandas, numpy: must equal serving/model.joblib's stored "versions",
+# otherwise the pickled model may load wrongly or refuse to load.
+scikit-learn==1.10.0
+pandas==3.1.2
+numpy==2.5.5
+# holidays: future holiday flags depend on the installed release, so training and
+# serving must use the same one.
+holidays==0.111
+# tzdata: America/Toronto time-zone rules (slim images ship no system tz database).
+tzdata==2026.6
+# API stack: the versions the tests ran against.
+fastapi==0.168.4
+uvicorn==0.58.0
+pydantic==2.14.4
+# Web page: pins the CI dev install (same as web/requirements.txt).
+# streamlit and altair are not installed by the image; requests is a core dependency, so its
+# pin also applies there.
+streamlit==1.69.0
+requests==2.34.2
+altair==6.4.0

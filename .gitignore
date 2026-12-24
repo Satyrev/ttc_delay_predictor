@@ -1,0 +1,64 @@
+# Data (downloaded / generated — never commit)
+raw/
+data/
+*.duckdb
+*.duckdb.wal
+*.parquet
+
+# ML artifacts
+mlruns/
+mlartifacts/
+models/
+*.pkl
+*.joblib
+
+# Committed serving snapshot (written only by ttc-export-serving)
+!serving/model.joblib
+!serving/history.parquet
+serving/*.tmp
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Secrets / env
+.env
+.env.*
+.streamlit/secrets.toml
+!.env.example
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Partial downloads
+*.part
+mlflow.db
+
+# Private notes
+overview.md
+
+# Private planning files: never published
+docs/
+ttc_delay_predictor_plan.md
+outreach/
+.superpowers/

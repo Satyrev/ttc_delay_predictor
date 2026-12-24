@@ -1,0 +1,12 @@
+[paths]
+raw_dir = "raw"
+db_path = "data/ttc.duckdb"
+
+[ttc]
+ckan_base_url = "https://ckan0.cf.opendata.inter.prod-toronto.ca"
+package_id = "ttc-subway-delay-data"
+
+[weather]
+station_id = 31688       # TORONTO CITY, Climate ID 6158355; chosen from the ECCC Station Inventory (see TECHNICAL.md, Weather station)
+start = "2014-01"       # TTC subway data starts Jan 2014
+request_delay_seconds = 1.0

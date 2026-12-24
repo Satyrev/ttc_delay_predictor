@@ -1,0 +1,46 @@
+# Loading serving/model.joblib (a pickle) runs code, and the deployed API loads it, so pull
+# requests from forks may not change it.
+name: Model file guard
+
+# pull_request_target runs the base branch's copy of this file, which a fork cannot edit.
+# NEVER add actions/checkout or run anything from the pull request here: this trigger runs with
+# the base repository's trust, so PR code would get it too. Only the list of file names is read.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  block-model-files:
+    if: github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Block model files from fork pull requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          CHANGED: ${{ github.event.pull_request.changed_files }}
+        run: |
+          set -euo pipefail
+          # The files endpoint lists at most 3000 names, so a bigger pull request could hide one.
+          if [[ ! "$CHANGED" =~ ^[0-9]+$ ]] || (( CHANGED >= 3000 )); then
+            echo "::error::Cannot check this pull request: it changes 3000 files or more, or the count is unknown."
+            exit 1
+          fi
+          # previous_filename: moving a file out of serving/ counts as changing it.
+          files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)')
+          blocked=$(grep -E '^serving/|\.([Jj][Oo][Bb][Ll][Ii][Bb]|[Pp][Kk][Ll])$' <<<"$files" || true)
+          if [ -n "$blocked" ]; then
+            echo "::error::Pull requests from forks may not change serving/ or model files (*.joblib, *.pkl)."
+            # The fork picks these names; do not let one run as a workflow command.
+            token=$(openssl rand -hex 16)
+            echo "::stop-commands::$token"
+            echo "$blocked"
+            echo "::$token::"
+            exit 1
+          fi

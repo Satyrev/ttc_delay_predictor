@@ -1,0 +1,9 @@
+Modified Date: 2026-12-07 23:31 UTC
+"Station Inventory Disclaimer: sample snapshot for tests."
+"Station ID Disclaimer: Station IDs are an internal index numbering system."
+"Name","Province","Climate ID","Station ID","WMO ID","TC ID","Latitude (Decimal Degrees)","Longitude (Decimal Degrees)","Latitude","Longitude","Elevation (m)","First Year","Last Year","HLY First Year","HLY Last Year","DLY First Year","DLY Last Year","MLY First Year","MLY Last Year"
+"TORONTO FULLCOVERAGE","ONTARIO","6150001","1001","","","43.67","-79.4","434000000","-792400000","112","1950","2026","1953","2026","1950","2026","1950","2026"
+"TORONTO ENDED 2010","ONTARIO","6150002","1002","","","43.7","-79.4","434200000","-792400000","110","1960","2010","1960","2010","1960","2010","1960","2010"
+"TORONTO NOHOURLY","ONTARIO","6150003","1003","","","43.7","-79.5","434200000","-793000000","120","1970","2026","","","1970","2026","1970","2026"
+"OTTAWA CDA","ONTARIO","6105976","1004","","","45.38","-75.72","452300000","-754300000","79","1889","2026","1960","2026","1889","2026","1889","2026"
+"TORONTO ISLAND BC","BRITISH COLUMBIA","1100001","1005","","","49.0","-123.0","490000000","-1230000000","10","1990","2026","1990","2026","1990","2026","1990","2026"

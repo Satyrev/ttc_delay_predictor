@@ -1,0 +1,49 @@
+{
+  "success": true,
+  "result": {
+    "resources": [
+      {
+        "name": "ttc-subway-delay-codes",
+        "format": "XLSX",
+        "url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/996cfe8d-fb35-40ce-b569-698d51fc683b/resource/3900e649-f31e-4b79-9f20-4731bbfd94f7/download/ttc-subway-delay-codes.xlsx",
+        "last_modified": "2022-04-06T18:51:05",
+        "url_type": "upload"
+      },
+      {
+        "name": "ttc-subway-delay-data-2024",
+        "format": "XLSX",
+        "url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/996cfe8d-fb35-40ce-b569-698d51fc683b/resource/2ee1a65c-da06-4ad1-bdfb-b1a57701e46a/download/ttc-subway-delay-2024.xlsx",
+        "last_modified": "2025-01-21T18:42:29",
+        "url_type": "upload"
+      },
+      {
+        "name": "TTC Subway Delay Data since 2025",
+        "format": "XLSX",
+        "url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/datastore/dump/6088e14f-e46e-4f5c-9daa-dea1359ad396",
+        "last_modified": null,
+        "url_type": "datastore"
+      },
+      {
+        "name": "TTC Subway Delay Data since 2025.csv",
+        "format": "CSV",
+        "url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/996cfe8d-fb35-40ce-b569-698d51fc683b/resource/0b6e5c52-e993-46d6-8d74-8602ee224457/download/ttc-subway-delay-data-since-2025.csv",
+        "last_modified": "2026-11-23T20:02:35.015801",
+        "url_type": "upload"
+      },
+      {
+        "name": "TTC Subway Delay Data since 2025.json",
+        "format": "JSON",
+        "url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/996cfe8d-fb35-40ce-b569-698d51fc683b/resource/fed58a09-14bc-403f-9166-00397c7822a7/download/ttc-subway-delay-data-since-2025.json",
+        "last_modified": "2026-11-23T20:02:37.540436",
+        "url_type": "upload"
+      },
+      {
+        "name": "Code Descriptions.csv",
+        "format": "CSV",
+        "url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/996cfe8d-fb35-40ce-b569-698d51fc683b/resource/b2d8f5e0-0997-46b5-8abd-caa685a0290b/download/code-descriptions.csv",
+        "last_modified": "2025-04-07T19:22:45.345293",
+        "url_type": "upload"
+      }
+    ]
+  }
+}

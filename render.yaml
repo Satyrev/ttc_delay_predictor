@@ -1,0 +1,20 @@
+# Render Blueprint (https://render.com/docs/blueprint-spec): the prediction API on the free plan.
+services:
+  - type: web
+    name: ttc-delay-api
+    runtime: docker
+    plan: free
+    region: ohio
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    # Deploy only once the branch's CI checks pass (replaces the deprecated autoDeploy).
+    autoDeployTrigger: checksPass
+    envVars:
+      # The Streamlit page sends this as X-TTC-Client-Token to get its own rate-limit bucket.
+      # Render generates a random base64 value once; copy it into the page's secrets.
+      - key: TTC_TRUSTED_CLIENT_TOKEN
+        generateValue: true
+      # All requests without that token, together (visitors can fake their address).
+      # Low enough for the free instance's 0.1 CPU; the code default (unset) is 600.
+      - key: TTC_GLOBAL_RATE_LIMIT_PER_MIN
+        value: "60"

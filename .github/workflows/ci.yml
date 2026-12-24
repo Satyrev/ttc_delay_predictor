@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install
+        run: pip install -e ".[dev]" -c docker/constraints.txt
+      - name: Lint
+        run: ruff check .
+      - name: Format check
+        run: ruff format --check .
+      - name: Tests
+        run: pytest -q -W error
+      # Sample training gate: ttc-train exits 0 ok, 1 error, 3 = model not better than baseline.
+      # Any non-zero exit fails the step. Everything is written under RUNNER_TEMP.
+      - name: Sample training gate (exit 3 = model not better than baseline)
+        run: |
+          ttc-sample --out "$RUNNER_TEMP/data/features.parquet"
+          ttc-train \
+            --data-dir "$RUNNER_TEMP/data" \
+            --reports-dir "$RUNNER_TEMP/reports" \
+            --models-dir "$RUNNER_TEMP/models" \
+            --tracking-uri "sqlite:///$RUNNER_TEMP/mlflow.db"
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t ttc-api .
+      - name: Run container
+        run: docker run -d --name ttc-api -e PORT=10000 -p 8000:10000 ttc-api
+      - name: Wait for /health
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/health; then exit 0; fi
+            sleep 1
+          done
+          echo "API did not become healthy" >&2
+          exit 1
+      - name: Predict smoke test
+        run: |
+          curl -fsS "http://localhost:8000/predict?line=1&datetime=2027-02-13T17:00" | tee predict.json
+          jq -e '.status == "ok" and (.probability > 0) and (.probability < 1)' predict.json
+      - name: Container logs on failure
+        if: failure()
+        run: docker logs ttc-api
+      - name: Stop container
+        if: always()
+        run: docker rm -f ttc-api
