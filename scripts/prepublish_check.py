@@ -37,6 +37,7 @@ ALLOWED_VALUES = {  # names of environment variables and headers, which are not 
     "TTC_TRUSTED_CLIENT_TOKEN",
     "TTC_TRUSTED_RATE_LIMIT_PER_MIN",
     "TTC_GLOBAL_RATE_LIMIT_PER_MIN",
+    "TTC_PROXY_HOPS",
 }
 CODE_SUFFIXES = {".py", ".ipynb"}  # here an unquoted value is a variable, not a literal
 
