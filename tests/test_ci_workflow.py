@@ -11,9 +11,11 @@ def _load(name: str) -> dict:
 
 def test_ci_blocks_fork_model_changes():
     workflow = _load("model-guard.yml")
-    # YAML 1.1 reads the key "on" as True. The base branch's copy runs, so a fork cannot edit it.
-    assert list(workflow[True]) == ["pull_request_target"]
-    assert workflow[True]["pull_request_target"]["types"] == ["opened", "synchronize", "reopened"]
+    # YAML 1.1 reads the key "on" as True. pull_request, not pull_request_target: GitHub blocks
+    # the latter in public repos by default (December 2026). A fork can edit this copy, so it is
+    # a tripwire; reviewing the diff before merging is the protection.
+    assert list(workflow[True]) == ["pull_request"]
+    assert workflow[True]["pull_request"]["types"] == ["opened", "synchronize", "reopened"]
     assert workflow["permissions"] == {"contents": "read", "pull-requests": "read"}
     (job,) = workflow["jobs"].values()
     assert "permissions" not in job

@@ -396,4 +396,6 @@ The full tests run in CI on every push (`.github/workflows/ci.yml`): lint, the t
 
 `serving/model.joblib` is a pickle, and loading a pickle runs code, so `.github/workflows/model-guard.yml`
 fails any pull request from a fork that changes a file under `serving/` or any `.joblib` or `.pkl`
-file. It runs the base branch's copy of the workflow and never checks out the pull request's code.
+file. It never checks out the pull request's code. It runs on `pull_request` (GitHub blocks
+`pull_request_target` in public repos by default), so a fork could edit it in the same pull
+request: it is a tripwire, and reading the diff before merging is the real protection.
